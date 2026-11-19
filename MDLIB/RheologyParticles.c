@@ -1951,7 +1951,7 @@ firstprivate( model )
         // Rotate director directly on particles for evolutive_anisotropy ani_fstrain=4
     if ( model->anisotropy == 1) {
 
-#pragma omp parallel for shared( particles, mesh ) firstprivate( dt, model ) private( k )
+#pragma omp parallel for shared( particles, mesh ) firstprivate( dt, model ) private( k, phase, lambda1, lambda2, v1, v2, v_max, theta )
         for ( k=0; k<particles->Nb_part; k++ ) {
 
             phase = particles->phase[k];
