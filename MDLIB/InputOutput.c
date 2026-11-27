@@ -1456,6 +1456,8 @@ Input ReadInputFile( char *fileName ) {
         // Anisotropy
         materials.aniso_angle[k]    =  ReadMatProps( fin, "aniso_angle",     k,   90.0  )  * M_PI/ 180.0;
         materials.aniso_factor[k]   =  ReadMatProps( fin, "aniso_factor",    k,    1.0  ); 
+        materials.Pi_dam[k]    =  ReadMatProps( fin, "Pi_dam",     k,    2.0  );
+        materials.WR_th_physical[k] =  ReadMatProps( fin, "WR_th_physical",  k, materials.npwl[k] == 1.0 ? 2.12 : 1.0e-6 );
         // materials.ani_fac_v[k]      =  ReadMatProps( fin, "ani_fac_v",    k,    1.0  );        // viscous anisotropy strength
         // materials.ani_fac_e[k]      =  ReadMatProps( fin, "ani_fac_e",    k,    1.0  );        // elastic anisotropy strength
         // materials.ani_fac_p[k]      =  ReadMatProps( fin, "ani_fac_p",    k,    1.0  );        // plastic anisotropy strength

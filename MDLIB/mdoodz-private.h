@@ -444,8 +444,8 @@ void eigen_2x2(double a, double b, double c, double *lambda1, double *lambda2, d
 // in MDLIB/AnisotropyRoutines.c. Wired into mat_prop::aniso_delta_fn_inv by
 // ReadDataAnisotropy() in MDLIB/FlowLaws.c.
 double          aniso_delta_inv_hansen( double delta );
-void            AnisotropicDamage(double* delta, double* dam_Apwl, double* Vdam, double Wdiss, double n, double scale_eta, double scale_L, double scale_V);
-double          DamagedVolume(double x, int n, double gamma_ratio);
+void            AnisotropicDamage(double* delta, double* dam_Apwl, double* Vdam, double Wdiss, double n, double Pi_dam, double WR_th_physical, double scale_eta, double scale_L, double scale_V);
+double          DamagedVolume(double x, int n, double Pi_dam);
 
 // Advection
 void            DefineInitialTimestep(params *, grid *, markers, mat_prop, scale);
