@@ -1366,32 +1366,26 @@ firstprivate( model )
 // output = delta and dam_Apwl i.e. anisotropy and viscous damage
 void AnisotropicDamage(double* delta, double* dam_Apwl, double* Vdam, double Wdiss, double n, double scale_eta, double scale_L, double scale_V){
 
-  int k, l, Nx, Nz, Ncx, Ncz, c0, c1; // for navigation on grid
-  double p, WR, Pi_WR, V_dam_new, V_dam, gamma0_strong, gamma0_weak; // variables
-  double WR_th, gamma0_i, gamma0_i_adim, gamma0_dam, gamma0_dam_adim; //parameters
+  double p, Pi_WR, V_dam_new, V_dam, gamma0_strong, gamma0_weak;
+  double WR_th, gamma0_i, gamma0_i_adim, gamma0_dam, gamma0_dam_adim, gamma_ratio; 
   double S_isostress, S_isostrain, D_av;
+  double WR_th_physical;  // WR_th is specified in physical W/m^3 and converted to the internal
+  double Wdiss_scale;     // stress-rate scaling used by Wdiss.
 
   D_av = 1.0; //Avergae strain-rate after scaling
 
-  // WR_th is specified in physical W/m^3 and converted to the internal
-  // stress-rate scaling used by Wdiss.
-  double WR_th_physical;//
-  double Wdiss_scale; 
-  
   Wdiss_scale = scale_eta * pow(scale_V/scale_L, 2.0);
 
   V_dam = *Vdam;
  // fprintf(stderr, " \n Vdam = %f", V_dam);
 
   if (n==1.0){
-    gamma0_i = 1e-3;
-    gamma0_dam = 0.002;
+    gamma_ratio = 2.0;
     p = 1.0; // Max change in value of Vdam in one time step.
-    WR_th_physical = 1.5e-7; //2.12;//2.55e-06; 
+    WR_th_physical = 2.12; //1.5e-7; //2.12;//2.55e-06; 
   }
-  else if (n==3.0){
-    gamma0_i = 3e-17;
-    gamma0_dam = 1.5e-16; // 3e-15; //1.5e-16 ;
+  else if (n>=3.0){
+    gamma_ratio = 2.0;
     p = 1.0; // Max change in value of Vdam in one time step.
     WR_th_physical = 1.0e-6;
   }
@@ -1399,57 +1393,70 @@ void AnisotropicDamage(double* delta, double* dam_Apwl, double* Vdam, double Wdi
   WR_th = WR_th_physical / Wdiss_scale;
 
   gamma0_i_adim = 1.0;
-  gamma0_dam_adim = gamma0_dam/gamma0_i;
+  gamma0_dam_adim = gamma0_i_adim*gamma_ratio;
 
 
   Pi_WR = WR_th/(1.0e-20 + Wdiss); // :!\ this is the definition of WRth in RheoData, not in the paper
 
-  if (Wdiss > 1e-12 ) {
-    fprintf(stderr, " \n WRdis =%f e-10,   WR_th=%f e-10, WR_th_phys=%e W/m^3, Wdiss_scale=%e W/m^3, scales eta, L et V = %e %e %e, Pi_WR=%f", Wdiss * 1e10, WR_th* 1e10, WR_th_physical, Wdiss_scale, scale_eta, scale_L, scale_V, Pi_WR);}
-  else {fprintf(stderr, "0 ");}
+  V_dam_new = DamagedVolume(Pi_WR, n, gamma_ratio);
 
-  V_dam_new = DamagedVolume(Pi_WR, n);
   V_dam = p*V_dam_new + (1-p)*V_dam;
 
   gamma0_strong = gamma0_dam_adim* V_dam + gamma0_i_adim*(1-V_dam);   // Weak and Strong reversed compared to gamma0
   gamma0_weak =  1/(V_dam/gamma0_dam_adim + (1-V_dam)/gamma0_i_adim); 
 
-  S_isostress = pow((D_av / (n * (gamma0_dam_adim * V_dam + gamma0_i_adim * (1-V_dam)))), 1/n);
-  S_isostrain = ( V_dam        * pow(( D_av / (gamma0_dam_adim*n)), 1.0/n) +
-                  (1.0-V_dam)  * pow(( D_av / (gamma0_i_adim  *n)), 1.0/n)   );
-
-  *delta = S_isostrain/S_isostress; 
-  //*delta = gamma0_strong/gamma0_weak;  // if n=1 it's the same as S_isostrain/S_isostress; 
-   *dam_Apwl = gamma0_strong; // will be used as multiplicative factor
+ // S_isostress = pow((D_av / (n * (gamma0_dam_adim * V_dam + gamma0_i_adim * (1-V_dam)))), 1/n);
+ // S_isostrain = ( V_dam        * pow(( D_av / (gamma0_dam_adim*n)), 1.0/n) +
+ //                 (1.0-V_dam)  * pow(( D_av / (gamma0_i_adim  *n)), 1.0/n)   );
+//
+ // *delta = S_isostrain/S_isostress; 
+  *delta = gamma0_strong/gamma0_weak;  // if n=1 it's the same as S_isostrain/S_isostress; 
+  *dam_Apwl = gamma0_strong; // will be used as multiplicative factor
   *Vdam = V_dam; //new damaged proportion
 }
 
 
 //  Polynomial fit (with threshold) one the microscopic data for V_dam the relative damaged volume
 // TODO for n = 3 and Peierls
-double DamagedVolume(double x, int n){
+double DamagedVolume(double x, int n, double gamma_ratio){
 
   double V_dam; 
-  
+  double g_harm;
+  double gm = 1.0;  // = gamma0_i_adim
+  double gp = gm*gamma_ratio;  // = gamma0_dam_adim 
 
    ///n = 1 : Data = POST_test_PAPER_Mar2026_Exp1_Correction2, gamma0_dam = 0.002
-  if (n == 1) {
-    V_dam = 0.12160431 - 0.5668896 * (-1.10526316 + 1.05263158 * x)
-           + 0.84551521 * pow(-1.10526316 + 1.05263158 * x, 2)
-           - 0.56953618 * pow(-1.10526316 + 1.05263158 * x, 3)
-           - 0.17889524 * pow(-1.10526316 + 1.05263158 * x, 4)
-           + 0.89188993 * pow(-1.10526316 + 1.05263158 * x, 5)
-           - 0.30014165 * pow(-1.10526316 + 1.05263158 * x, 6)
-           - 0.24939932 * pow(-1.10526316 + 1.05263158 * x, 7);
-  //fprintf(stderr, " \n Pi_WR=%f ",x);
+  //if (n == 1) {
+  //  V_dam = 0.12160431 - 0.5668896 * (-1.10526316 + 1.05263158 * x)
+  //         + 0.84551521 * pow(-1.10526316 + 1.05263158 * x, 2)
+  //         - 0.56953618 * pow(-1.10526316 + 1.05263158 * x, 3)
+  //         - 0.17889524 * pow(-1.10526316 + 1.05263158 * x, 4)
+  //         + 0.89188993 * pow(-1.10526316 + 1.05263158 * x, 5)
+  //         - 0.30014165 * pow(-1.10526316 + 1.05263158 * x, 6)
+  //         - 0.24939932 * pow(-1.10526316 + 1.05263158 * x, 7);
+  ////fprintf(stderr, " \n Pi_WR=%f ",x);
+//
+  //  if (x < 0.4) {  // Do not cut only when Vdam > 1.0 or < 0 because of the oscillations of the polynomial
+  //      V_dam = 1.0; 
+  //  } else if (x > 1.3) {
+  //      V_dam = 0.0;
+  //  }
+  ////fprintf(stderr, " then %f", V_dam);
+  //}
 
-    if (x < 0.4) {  // Do not cut only when Vdam > 1.0 or < 0 because of the oscillations of the polynomial
-        V_dam = 1.0; 
-    } else if (x > 1.3) {
-        V_dam = 0.0;
-    }
-  //fprintf(stderr, " then %f", V_dam);
+
+  if (n == 1) {
+    // O0D model with Schmidt inclusions strong and weak (cf heatmap_schmidt.py)):
+    // Wdiss = sigma^2 [(1-h) g- + h g+], sigma pinned by WR_th = 2 g+ g- sigma^2/(g+ + g-)
+    // x = Pi_WR = WR_th/Wdiss  =>  Wdiss/WR_th = 1/x
+
+    g_harm = 2.0*gp*gm/(gp + gm);
+    V_dam = (g_harm/x - gm)/(gp - gm);
+    if (x <= 2.0*gm/(gp + gm))       V_dam = 1.0;  // fully damaged
+    else if (x >= 2.0*gp/(gp + gm))  V_dam = 0.0;  // below damage threshold
   }
+
+ 
 //
    // n = 3 : Data = POST_test_PAPER_Mar2026_Exp3, gamma0_dam = 1.5e-16
    if (n == 3){
