@@ -15,26 +15,29 @@ const cm_y = y*100.
 @views function main()
 
     # Set the path to your files
-   path ="/home/lilou/librairies/MDOODZ7.0/MDLIB/outputs/"
+   #  path ="/home/lilou/librairies/MDOODZ7.0/MDLIB/outputs/"
+   path ="/home/lilou/librairies/MDOODZ7.0/MDLIB/outputs/LinearMaxwell/"
+  # path ="/home/lilou/librairies/MDOODZ7.0/MDLIB/outputs/LinearMaxwell_aniso_strong/"
+  # path ="/home/lilou/librairies/MDOODZ7.0/MDLIB/outputs/n3/"
+  # path ="/home/lilou/librairies/MDOODZ7.0/MDLIB/outputs/n3_aniso/"
     # path ="/home/lilou/librairies/MDOODZ7.0/MDLIB/outputs/noPerBC/"
-#    path ="/home/lilou/librairies/MDOODZ7.0/save_runs/PS_advection_n3_20260724_140122/"
- #   path ="/home/lilou/librairies/MDOODZ7.0/save_runs/PS_advection_n3_noElast_20260724_142534/"
-#    path ="/home/lilou/librairies/MDOODZ7.0/save_runs/SS_inclusion_400x400_20260925_110504/"
+    #path ="/home/lilou/librairies/MDOODZ7.0/save_runs/SS_inclusion_400x400_20260925_110504/"
+  #   path ="/home/lilou/librairies/MDOODZ7.0/save_runs/SS_uniform_n3_periodicBC_20260921_163940/"
 
     # File numbers
-    file_start = 0
-    file_step  = 5
-    file_end   = 10
+    file_start = 30
+    file_step  = 10
+    file_end   = 30
     
     # Select field to visualise
     # field = :Phases
     # field = :Cohesion
     # field = :Density
-    # field = :Viscosity_lin  
-    # field = :Viscosity  
+    #< field = :Viscosity_lin  
+     field = :Viscosity  
     # field = :PlasticStrainrate
     # field = :Stress
-      field = :Wdiss
+    #  field = :Wdiss
     # field = :σxx
     # field = :σzz
     #   field = :StrainRate
@@ -48,7 +51,7 @@ const cm_y = y*100.
     # field = :Topography
     # field = :TimeSeries 
     # field = :AnisotropyFactor
-     # field = :Vdam
+    #  field = :Vdam
     # field = :FabricAngle
     # field = :MeltFraction
     # field = :TimeSeries
@@ -74,7 +77,7 @@ const cm_y = y*100.
     framerate   = 12
     PlotOnTop = (
         ph_contours   = true,  # add phase contours
-        fabric        = false,  # add fabric quiver (normal to director)
+        fabric        = true,  # add fabric quiver (normal to director)
         T_contours    = false,   # add temperature contours
         topo          = false,
         quiver_origin = false,
@@ -159,10 +162,13 @@ const cm_y = y*100.
             )
         end
 
-        @info "Model info"
-        @show "Model apect ratio" Lx/Lz
-        @show "Model time" t/My
-        @show length_unit
+        if istep == 1 
+            @info "Model info"
+            @show "Model apect ratio" Lx/Lz
+            @show "Model time" t/My 
+            @show length_unit
+        end
+
         centroids, vertices = (ncx, ncz), (nvx, nvz)
 
         ph           = ExtractField(filename,  "/VizGrid/compo", centroids, false, 0)
@@ -327,7 +333,7 @@ const cm_y = y*100.
         end
 
         if field==:Stress
-            ax1 = Axis(f[1, 1], title = L"$\tau_\textrm{II}$ at $t$ = %$(t) s", xlabel = L"$x$ [km]", ylabel = L"$y$ [km]")
+            ax1 = Axis(f[1, 1], title = L"$\tau_\textrm{II}$ at $t$ = %$(tMy) Ma", xlabel = L"$x$ [km]", ylabel = L"$y$ [km]")
             hm = heatmap!(ax1, xc./Lc, zc./Lc, τII, colormap = (:turbo, α_heatmap)) 
             AddCountourQuivers!(PlotOnTop, ax1, coords, V, T, ϕ, σ1, ε̇1, PT, Fab, height, Lc, cm_y, group_phases, Δ, Mak)                
             colsize!(f.layout, 1, Aspect(1, Lx/Lz))
@@ -341,10 +347,10 @@ const cm_y = y*100.
         if field==:Wdiss
             ax1 = Axis(f[1, 1], title = L"$W_{diss}$ at $t$ = %$(tMy) Ma", xlabel = L"$x$ [km]", ylabel = L"$y$ [km]")
             Wdiss = τII.*τII./(ηc .+ 1e-20)
-            hm = heatmap!(ax1, xc./Lc, zc./Lc, Wdiss, colormap = (:turbo, α_heatmap)) 
+            hm = heatmap!(ax1, xc./Lc, zc./Lc, Wdiss, colormap = (:turbo, α_heatmap))#, colorrange=(1e-7,2.5e-7))
             AddCountourQuivers!(PlotOnTop, ax1, coords, V, T, ϕ, σ1, ε̇1, PT, Fab, height, Lc, cm_y, group_phases, Δ, Mak)                
             colsize!(f.layout, 1, Aspect(1, Lx/Lz))
-            Colorbar(f[1, 2], hm, label = L"$W_{diss}$ ", width = 20, labelsize = ftsz, ticklabelsize = ftsz )
+            Colorbar(f[1, 2], hm, label = L"$W_{diss}$ [W m$^{-3}$]", width = 20, labelsize = ftsz, ticklabelsize = ftsz )
             colgap!(f.layout, 20)
             xlims!(ax1, window.xmin, window.xmax)
             ylims!(ax1, window.zmin, window.zmax)
@@ -401,7 +407,7 @@ const cm_y = y*100.
 
 
         if field==:StrainRate
-            ax1 = Axis(f[1, 1], title = L"$\dot{\varepsilon}_\textrm{II}$ at $t$ = %$(t) s", xlabel = L"$x$ [%$(length_unit)]", ylabel = L"$y$ [%$(length_unit)]")
+            ax1 = Axis(f[1, 1], title = L"$\dot{\varepsilon}_\textrm{II}$ at $t$ = %$(tMy) Ma", xlabel = L"$x$ [%$(length_unit)]", ylabel = L"$y$ [%$(length_unit)]")
             hm = heatmap!(ax1, xc./Lc, zc./Lc, ε̇II, colormap = (:turbo, α_heatmap))
             AddCountourQuivers!(PlotOnTop, ax1, coords, V, T, ϕ, σ1, ε̇1, PT, Fab, height, Lc, cm_y, group_phases, Δ, Mak)                
             colsize!(f.layout, 1, Aspect(1, Lx/Lz))
@@ -496,7 +502,7 @@ const cm_y = y*100.
         end
 
         if field==:Vdam
-            ax1 = Axis(f[1, 1], title = L"$V_{dam}$ at $t$ = %$(t) ", xlabel = L"$x$ [km]", ylabel = L"$y$ [km]")
+            ax1 = Axis(f[1, 1], title = L"$V_{dam}$ at $t$ = %$(tMy) Ma ", xlabel = L"$x$ [km]", ylabel = L"$y$ [km]")
             hm = heatmap!(ax1, xv./Lc, zv./Lc, Vdam, colormap = (:bilbao, α_heatmap))#, colorrange=(0.0, 1.0))
            # AddCountourQuivers!(PlotOnTop, ax1, coords, V, T, ϕ, σ1, ε̇1, PT, Fab, height, Lc, cm_y, group_phases, Δ, Mak)                
             Colorbar(f[1, 2], hm, label = L"Vdam", width = 20, labelsize = ftsz, ticklabelsize = ftsz )
@@ -629,7 +635,6 @@ const cm_y = y*100.
         if field==:ChristmasTree
             ax1 = Axis(f[1, 1], title = L"Stress profile at $t$ = %$(tMy) Ma", xlabel = L"$τII$ [MPa]", ylabel = L"$z$ [km]")
             lines!(ax1, mean(τII, dims=1)[:]/τc, coords.c.z./Lc/1e3, )
-            lines!(ax1, mean(T, dims=1)[:], coords.c.z./Lc/1e3, )
             ax2 = Axis(f[1, 2], title = L"Temperature profile at $t$ = %$(tMy) Ma", xlabel = L"$T$ [C]", ylabel = L"$h$ [km]")
             lines!(ax2, mean(T, dims=1)[:], coords.c.z./Lc/1e3, )
         end
@@ -745,10 +750,11 @@ const cm_y = y*100.
             if printfig Print2Disk( f, path, string(field), istep, Mak) end
         end
 
-        if field!=:EffectiveFrictionTime || field!=:PTtime || istep!=file_end
-            DataInspector(f)
-            display(f)
-            sleep(nap)
+        if  field==:ChristmasTree 
+             DataInspector(f)
+             display(f)
+             sleep(nap)
+          @show istep
         end
 
     end
