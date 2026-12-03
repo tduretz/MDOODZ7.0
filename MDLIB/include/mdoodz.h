@@ -176,6 +176,7 @@ typedef struct {
   int    phase_mix[20], phase_two[20];
   int    melt[20];
   double aniso_angle[20], ani_fac_max[20], aniso_factor[20];   //ani_fac_v[20], ani_fac_e[20], ani_fac_p[20]
+  double Pi_dam[20], WR_th_physical[20];
   double axx[20], azz[20], ayy[20];
   int    ani_fstrain[20];
   // Strain-dependent anisotropy database (used when ani_fstrain == 2).
