@@ -1397,15 +1397,15 @@ void AnisotropicDamage(double* delta, double* dam_Apwl, double* Vdam, double Wdi
 
   V_dam = p*V_dam_new + (1-p)*V_dam;
 
-  gamma0_strong = gamma0_dam_adim* V_dam + gamma0_i_adim*(1-V_dam);   // Weak and Strong reversed compared to gamma0
-  gamma0_weak =  1/(V_dam/gamma0_dam_adim + (1-V_dam)/gamma0_i_adim); 
+  gamma0_weak = gamma0_dam_adim* V_dam + gamma0_i_adim*(1-V_dam);  
+  gamma0_strong =  1/(V_dam/gamma0_dam_adim + (1-V_dam)/gamma0_i_adim); 
 
  // S_isostress = pow((D_av / (n * (gamma0_dam_adim * V_dam + gamma0_i_adim * (1-V_dam)))), 1/n);
  // S_isostrain = ( V_dam        * pow(( D_av / (gamma0_dam_adim*n)), 1.0/n) +
  //                 (1.0-V_dam)  * pow(( D_av / (gamma0_i_adim  *n)), 1.0/n)   );
 //
  // *delta = S_isostrain/S_isostress; 
-  *delta = gamma0_strong/gamma0_weak;  // if n=1 it's the same as S_isostrain/S_isostress; 
+  *delta = gamma0_weak/gamma0_strong;  // if n=1 it's the same as S_isostrain/S_isostress; 
   *dam_Apwl = gamma0_strong; // will be used as multiplicative factor
   *Vdam = V_dam; //new damaged proportion
 }
@@ -1420,40 +1420,40 @@ double DamagedVolume(double x, int n, double Pi_dam){
   double gm = 1.0;  // = gamma0_i_adim
   double gp = gm*Pi_dam;  // = gamma0_dam_adim 
 
-   ///n = 1 : Data = POST_test_PAPER_Mar2026_Exp1_Correction2, gamma0_dam = 0.002
-  //if (n == 1) {
-  //  V_dam = 0.12160431 - 0.5668896 * (-1.10526316 + 1.05263158 * x)
-  //         + 0.84551521 * pow(-1.10526316 + 1.05263158 * x, 2)
-  //         - 0.56953618 * pow(-1.10526316 + 1.05263158 * x, 3)
-  //         - 0.17889524 * pow(-1.10526316 + 1.05263158 * x, 4)
-  //         + 0.89188993 * pow(-1.10526316 + 1.05263158 * x, 5)
-  //         - 0.30014165 * pow(-1.10526316 + 1.05263158 * x, 6)
-  //         - 0.24939932 * pow(-1.10526316 + 1.05263158 * x, 7);
-  ////fprintf(stderr, " \n Pi_WR=%f ",x);
-//
-  //  if (x < 0.4) {  // Do not cut only when Vdam > 1.0 or < 0 because of the oscillations of the polynomial
-  //      V_dam = 1.0; 
-  //  } else if (x > 1.3) {
-  //      V_dam = 0.0;
-  //  }
-  ////fprintf(stderr, " then %f", V_dam);
-  //}
-
-
+   ///n = 1 : Data = POST_test_PAPER_Mar2026_Exp1_Correction2, gamma0_dam = 0.002, gamma0_i = 1e-3
   if (n == 1) {
-    // O0D model with Schmidt inclusions strong and weak (cf heatmap_schmidt.py)):
-    // Wdiss = sigma^2 [(1-h) g- + h g+], sigma pinned by WR_th = 2 g+ g- sigma^2/(g+ + g-)
-    // x = Pi_WR = WR_th/Wdiss  =>  Wdiss/WR_th = 1/x
+    V_dam = 0.12160431 - 0.5668896 * (-1.10526316 + 1.05263158 * x)
+           + 0.84551521 * pow(-1.10526316 + 1.05263158 * x, 2)
+           - 0.56953618 * pow(-1.10526316 + 1.05263158 * x, 3)
+           - 0.17889524 * pow(-1.10526316 + 1.05263158 * x, 4)
+           + 0.89188993 * pow(-1.10526316 + 1.05263158 * x, 5)
+           - 0.30014165 * pow(-1.10526316 + 1.05263158 * x, 6)
+           - 0.24939932 * pow(-1.10526316 + 1.05263158 * x, 7);
+  //fprintf(stderr, " \n Pi_WR=%f ",x);
 
-    g_harm = 2.0*gp*gm/(gp + gm);
-    V_dam = (g_harm/x - gm)/(gp - gm);
-    if (x <= 2.0*gm/(gp + gm))       V_dam = 1.0;  // fully damaged
-    else if (x >= 2.0*gp/(gp + gm))  V_dam = 0.0;  // below damage threshold
+    if (x < 0.4) {  // Do not cut only when Vdam > 1.0 or < 0 because of the oscillations of the polynomial
+        V_dam = 1.0; 
+    } else if (x > 1.3) {
+        V_dam = 0.0;
+    }
+  //fprintf(stderr, " then %f", V_dam);
   }
 
- 
+
+//  if (n == 1) {
+//    // O0D model with Schmidt inclusions strong and weak (cf heatmap_schmidt.py)):
+//    // Wdiss = sigma^2 [(1-h) g- + h g+], sigma pinned by WR_th = 2 g+ g- sigma^2/(g+ + g-)
+//    // x = Pi_WR = WR_th/Wdiss  =>  Wdiss/WR_th = 1/x
 //
-   // n = 3 : Data = POST_test_PAPER_Mar2026_Exp3, gamma0_dam = 1.5e-16
+//    g_harm = 2.0*gp*gm/(gp + gm);
+//    V_dam = (g_harm/x - gm)/(gp - gm);
+//    if (x <= 2.0*gm/(gp + gm))       V_dam = 1.0;  // fully damaged
+//    else if (x >= 2.0*gp/(gp + gm))  V_dam = 0.0;  // below damage threshold
+//  }
+//
+// 
+////
+   // n = 3 : Data = POST_test_PAPER_Mar2026_Exp3, gamma0_dam = 1.5e-16, gamma0_i = 3.0e-17
    if (n == 3){
    if (x < 0.5) { 
        V_dam = 1.0; }
