@@ -250,6 +250,7 @@ markers PartAlloc(ParticlesInput particlesInput, params *model) {
   particles.noise      = DoodzCalloc(particles.Nb_part_max, sizeof(DoodzFP));
   particles.rho        = DoodzCalloc(particles.Nb_part_max, sizeof(DoodzFP));
   particles.Wdiss      = DoodzCalloc(particles.Nb_part_max, sizeof(DoodzFP));
+  particles.Eii_pwl    = DoodzCalloc(particles.Nb_part_max, sizeof(DoodzFP));
 
 
   particles.strain     = DoodzCalloc(particles.Nb_part_max, sizeof(DoodzFP));
@@ -334,6 +335,7 @@ void PartFree( markers *particles, params* model ) {
     DoodzFree(particles->noise);
     DoodzFree(particles->rho);
     DoodzFree(particles->Wdiss);
+    DoodzFree(particles->Eii_pwl);
 
 
     DoodzFree(particles->strain);
@@ -550,6 +552,8 @@ grid GridAlloc(params *model) {
   mesh.BCt_fine.val   = DoodzCalloc((2*Nx-2) * (2*Nz-2), sizeof(double));
     mesh.Wdiss_n        = DoodzCalloc((Nx - 1) * (Nz - 1), sizeof(double));
     mesh.Wdiss_s        = DoodzCalloc(Nx * Nz, sizeof(double));
+    mesh.Eii_pwl_n      = DoodzCalloc((Nx - 1) * (Nz - 1), sizeof(double));
+    mesh.Eii_pwl_s      = DoodzCalloc(Nx * Nz, sizeof(double));
   mesh.Wel            = DoodzCalloc((Nx - 1) * (Nz - 1), sizeof(double));
   mesh.Wtot           = DoodzCalloc((Nx - 1) * (Nz - 1), sizeof(double));
 
@@ -880,6 +884,8 @@ void GridFree(grid *mesh, params *model) {
     DoodzFree(mesh->BCt_fine.type);
     DoodzFree(mesh->Wdiss_n);
     DoodzFree(mesh->Wdiss_s);
+    DoodzFree(mesh->Eii_pwl_n);
+    DoodzFree(mesh->Eii_pwl_s);
     DoodzFree(mesh->Wel);
     DoodzFree(mesh->Wtot);
     

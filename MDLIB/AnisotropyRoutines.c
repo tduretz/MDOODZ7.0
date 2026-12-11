@@ -774,7 +774,7 @@ void UpdateAnisoFactor( grid *mesh, mat_prop *materials, params *model, scale *s
             if (materials->ani_fstrain[p]==0) mesh->aniso_factor_n[c0] += mesh->phase_perc_n[p][c0] * materials->aniso_factor[p];
             if (materials->ani_fstrain[p]!=0 && materials->ani_fstrain[p]<4) mesh->aniso_factor_n[c0] += mesh->phase_perc_n[p][c0] * AnisoFactorEvolv( mesh->FS_AR_n[c0], materials->ani_fac_max[p], materials->ani_fstrain[p], materials->aniso_delta_fn[p], mesh->d_n[c0], materials->aniso_d_threshold[p], materials->aniso_d_decay[p], mesh->aniso_delta_n[c0] );
             if (materials->ani_fstrain[p] == 4 ) {
-              AnisotropicDamage(&delta, &dam_Apwl, &mesh->Vdam_n[c0], mesh->Wdiss_n[c0], materials->npwl[p], materials->Pi_dam[p], materials->WR_th_physical[p], scaling->eta, scaling->L, scaling->V);
+              AnisotropicDamage(&delta, &dam_Apwl, &mesh->Vdam_n[c0], mesh->Wdiss_n[c0], mesh->Eii_pwl_n[c0], materials->eta0[p], materials->Apwl[p], materials->npwl[p], materials->Pi_dam[p], materials->WR_th_physical[p], scaling->eta, scaling->L, scaling->V);
               mesh->aniso_factor_n[c0] += mesh->phase_perc_n[p][c0] * delta;
               mesh->dam_Apwl_n[c0] += mesh->phase_perc_n[p][c0] * dam_Apwl;
             }
@@ -784,7 +784,7 @@ void UpdateAnisoFactor( grid *mesh, mat_prop *materials, params *model, scale *s
             if (materials->ani_fstrain[p]==0) mesh->aniso_factor_n[c0] += mesh->phase_perc_n[p][c0] * 1.0/materials->aniso_factor[p];
             if (materials->ani_fstrain[p]>0 && materials->ani_fstrain[p]!=4) mesh->aniso_factor_n[c0] += mesh->phase_perc_n[p][c0] * 1.0/AnisoFactorEvolv( mesh->FS_AR_n[c0], materials->ani_fac_max[p], materials->ani_fstrain[p], materials->aniso_delta_fn[p], mesh->d_n[c0], materials->aniso_d_threshold[p], materials->aniso_d_decay[p], mesh->aniso_delta_n[c0] );
             if (materials->ani_fstrain[p] == 4 ) {
-              AnisotropicDamage(&delta, &dam_Apwl, &mesh->Vdam_n[c0], mesh->Wdiss_n[c0], materials->npwl[p], materials->Pi_dam[p], materials->WR_th_physical[p], scaling->eta, scaling->L, scaling->V);
+              AnisotropicDamage(&delta, &dam_Apwl, &mesh->Vdam_n[c0], mesh->Wdiss_n[c0], mesh->Eii_pwl_n[c0], materials->eta0[p], materials->Apwl[p], materials->npwl[p], materials->Pi_dam[p], materials->WR_th_physical[p], scaling->eta, scaling->L, scaling->V);
               mesh->aniso_factor_n[c0] += mesh->phase_perc_n[p][c0] * 1.0/delta;
               mesh->dam_Apwl_n[c0] += mesh->phase_perc_n[p][c0] * 1.0/dam_Apwl;
             }
@@ -794,7 +794,7 @@ void UpdateAnisoFactor( grid *mesh, mat_prop *materials, params *model, scale *s
             if (materials->ani_fstrain[p]==0) mesh->aniso_factor_n[c0] += mesh->phase_perc_n[p][c0] * log(materials->aniso_factor[p]);
             if (materials->ani_fstrain[p]>0 && materials->ani_fstrain[p]!=4) mesh->aniso_factor_n[c0] += mesh->phase_perc_n[p][c0] * log(AnisoFactorEvolv( mesh->FS_AR_n[c0], materials->ani_fac_max[p], materials->ani_fstrain[p], materials->aniso_delta_fn[p], mesh->d_n[c0], materials->aniso_d_threshold[p], materials->aniso_d_decay[p], mesh->aniso_delta_n[c0] ));
             if (materials->ani_fstrain[p] == 4 ) {
-              AnisotropicDamage(&delta, &dam_Apwl, &mesh->Vdam_n[c0], mesh->Wdiss_n[c0], materials->npwl[p], materials->Pi_dam[p], materials->WR_th_physical[p], scaling->eta, scaling->L, scaling->V);
+              AnisotropicDamage(&delta, &dam_Apwl, &mesh->Vdam_n[c0], mesh->Wdiss_n[c0], mesh->Eii_pwl_n[c0], materials->eta0[p], materials->Apwl[p], materials->npwl[p], materials->Pi_dam[p], materials->WR_th_physical[p], scaling->eta, scaling->L, scaling->V);
               mesh->aniso_factor_n[c0] += mesh->phase_perc_n[p][c0] * log(delta);
               mesh->dam_Apwl_n[c0] += mesh->phase_perc_n[p][c0] * log(dam_Apwl);
             }
@@ -870,7 +870,7 @@ void UpdateAnisoFactor( grid *mesh, mat_prop *materials, params *model, scale *s
             if (materials->ani_fstrain[p]==0) mesh->aniso_factor_s[c1] += mesh->phase_perc_s[p][c1] * materials->aniso_factor[p];
             if (materials->ani_fstrain[p]>0 && materials->ani_fstrain[p]!=4) mesh->aniso_factor_s[c1] += mesh->phase_perc_s[p][c1] * AnisoFactorEvolv( mesh->FS_AR_s[c1], materials->ani_fac_max[p], materials->ani_fstrain[p], materials->aniso_delta_fn[p], d_at_vertex, materials->aniso_d_threshold[p], materials->aniso_d_decay[p], mesh->aniso_delta_s[c1] );
             if (materials->ani_fstrain[p] == 4 ) {
-              AnisotropicDamage(&delta, &dam_Apwl, &mesh->Vdam_s[c1], mesh->Wdiss_s[c1] ,materials->npwl[p], materials->Pi_dam[p], materials->WR_th_physical[p], scaling->eta, scaling->L, scaling->V);
+              AnisotropicDamage(&delta, &dam_Apwl, &mesh->Vdam_s[c1], mesh->Wdiss_s[c1], mesh->Eii_pwl_s[c1], materials->eta0[p], materials->Apwl[p], materials->npwl[p], materials->Pi_dam[p], materials->WR_th_physical[p], scaling->eta, scaling->L, scaling->V);
               mesh->aniso_factor_s[c1] += mesh->phase_perc_s[p][c1] * delta;
               mesh->dam_Apwl_s[c1] += mesh->phase_perc_s[p][c1] * dam_Apwl;
             }
@@ -880,7 +880,7 @@ void UpdateAnisoFactor( grid *mesh, mat_prop *materials, params *model, scale *s
             if (materials->ani_fstrain[p]==0) mesh->aniso_factor_s[c1] += mesh->phase_perc_s[p][c1] *  1.0/materials->aniso_factor[p];
             if (materials->ani_fstrain[p]>0 && materials->ani_fstrain[p]!=4) mesh->aniso_factor_s[c1] += mesh->phase_perc_s[p][c1] *  1.0/AnisoFactorEvolv( mesh->FS_AR_s[c1], materials->ani_fac_max[p], materials->ani_fstrain[p], materials->aniso_delta_fn[p], d_at_vertex, materials->aniso_d_threshold[p], materials->aniso_d_decay[p], mesh->aniso_delta_s[c1] );
             if (materials->ani_fstrain[p] == 4 ) {
-              AnisotropicDamage(&delta, &dam_Apwl, &mesh->Vdam_s[c1], mesh->Wdiss_s[c1] , materials->npwl[p], materials->Pi_dam[p], materials->WR_th_physical[p], scaling->eta, scaling->L, scaling->V);
+              AnisotropicDamage(&delta, &dam_Apwl, &mesh->Vdam_s[c1], mesh->Wdiss_s[c1], mesh->Eii_pwl_s[c1], materials->eta0[p], materials->Apwl[p], materials->npwl[p], materials->Pi_dam[p], materials->WR_th_physical[p], scaling->eta, scaling->L, scaling->V);
               mesh->aniso_factor_s[c1] += mesh->phase_perc_s[p][c1] *  1.0/delta;
               mesh->dam_Apwl_s[c1] += mesh->phase_perc_s[p][c1] *  1.0/dam_Apwl;
             }
@@ -890,7 +890,7 @@ void UpdateAnisoFactor( grid *mesh, mat_prop *materials, params *model, scale *s
             if (materials->ani_fstrain[p]==0) mesh->aniso_factor_s[c1] += mesh->phase_perc_s[p][c1] *  log(materials->aniso_factor[p]);
             if (materials->ani_fstrain[p]>0 && materials->ani_fstrain[p]!=4) mesh->aniso_factor_s[c1] += mesh->phase_perc_s[p][c1] *  log(AnisoFactorEvolv( mesh->FS_AR_s[c1], materials->ani_fac_max[p], materials->ani_fstrain[p], materials->aniso_delta_fn[p], d_at_vertex, materials->aniso_d_threshold[p], materials->aniso_d_decay[p], mesh->aniso_delta_s[c1] ));
             if (materials->ani_fstrain[p] == 4 ) {
-              AnisotropicDamage(&delta, &dam_Apwl, &mesh->Vdam_s[c1], mesh->Wdiss_s[c1] ,materials->npwl[p], materials->Pi_dam[p], materials->WR_th_physical[p], scaling->eta, scaling->L, scaling->V);
+              AnisotropicDamage(&delta, &dam_Apwl, &mesh->Vdam_s[c1], mesh->Wdiss_s[c1], mesh->Eii_pwl_s[c1], materials->eta0[p], materials->Apwl[p], materials->npwl[p], materials->Pi_dam[p], materials->WR_th_physical[p], scaling->eta, scaling->L, scaling->V);
               mesh->aniso_factor_s[c1] += mesh->phase_perc_s[p][c1] *  log(delta);
               mesh->dam_Apwl_s[c1] += mesh->phase_perc_s[p][c1] *  log(dam_Apwl);
             }          
@@ -1364,7 +1364,8 @@ firstprivate( model )
 
 // if aniso_factor[p]==4 for this one cell (node or staggered) : compute new anisotropic parameters in evolving anisotropy (from Tommasi et al. 2026)
 // output = delta and dam_Apwl i.e. anisotropy and viscous damage
-void AnisotropicDamage(double* delta, double* dam_Apwl, double* Vdam, double Wdiss, double n, double Pi_dam, double WR_th_physical, double scale_eta, double scale_L, double scale_V){
+void AnisotropicDamage(double* delta, double* dam_Apwl, double* Vdam, double Wdiss, double Eii_pwl, double eta0, double A_pwl, double n, double Pi_dam, double WR_th_physical, double scale_eta, double scale_L, double scale_V){
+
 
   double p, Pi_WR, V_dam_new, V_dam, gamma0_strong, gamma0_weak;
   double WR_th, gamma0_i, gamma0_i_adim, gamma0_dam, gamma0_dam_adim;
@@ -1377,81 +1378,98 @@ void AnisotropicDamage(double* delta, double* dam_Apwl, double* Vdam, double Wdi
 
   V_dam = *Vdam;
  // fprintf(stderr, " \n Vdam = %f", V_dam);
-
-  if (n==1.0){
-    p = 1.0; // Max change in value of Vdam in one time step.
-  }
-  else if (n>=3.0){
-    p = 1.0; // Max change in value of Vdam in one time step.
-  }
-
+  p = 1.0; // Max change in value of Vdam in one time step.
+  
   WR_th = WR_th_physical / Wdiss_scale;
 
-  gamma0_i_adim = 1.0;
+  gamma0_i_adim = A_pwl/2.0;
   gamma0_dam_adim = gamma0_i_adim*(Pi_dam + 1);
 
+  if (Wdiss > 1e-20){
+    fprintf(stderr, "\n Pi_dam=%f, eta0=%f, eta_scale=%f, gamma0_i_adim=%f, A_pwl=%f", Pi_dam, eta0, scale_eta, gamma0_i_adim, A_pwl );
+    fprintf(stderr, "\n Wdiss =%f, WR_th=%f", Wdiss, WR_th);
+}
 
-  Pi_WR = WR_th/(1.0e-20 + Wdiss); // :!\ this is the definition of WRth in RheoData, not in the paper
-
-  V_dam_new = DamagedVolume(Pi_WR, n, Pi_dam);
-
-  V_dam = p*V_dam_new + (1-p)*V_dam;
-
-  gamma0_weak = gamma0_dam_adim* V_dam + gamma0_i_adim*(1-V_dam);  
-  gamma0_strong =  1/(V_dam/gamma0_dam_adim + (1-V_dam)/gamma0_i_adim); 
+  Pi_WR = WR_th/(1.0e-20 + Wdiss); // /!\ this is the definition of WRth in RheoData, not in the paper
+  if (A_pwl < 1e30){
+     V_dam_new = DamagedVolume(Pi_WR, n, Pi_dam, WR_th, Eii_pwl, gamma0_i_adim, gamma0_dam_adim);
+     V_dam = p*V_dam_new + (1-p)*V_dam;
 
  // S_isostress = pow((D_av / (n * (gamma0_dam_adim * V_dam + gamma0_i_adim * (1-V_dam)))), 1/n);
  // S_isostrain = ( V_dam        * pow(( D_av / (gamma0_dam_adim*n)), 1.0/n) +
  //                 (1.0-V_dam)  * pow(( D_av / (gamma0_i_adim  *n)), 1.0/n)   );
-//
- // *delta = S_isostrain/S_isostress; 
-  *delta = gamma0_weak/gamma0_strong;  // if n=1 it's the same as S_isostrain/S_isostress; 
-  *dam_Apwl = gamma0_strong; // will be used as multiplicative factor
-  *Vdam = V_dam; //new damaged proportion
+
+    gamma0_weak = gamma0_dam_adim* V_dam + gamma0_i_adim*(1-V_dam);
+    gamma0_strong =  1/(V_dam/gamma0_dam_adim + (1-V_dam)/gamma0_i_adim);
+    *delta = gamma0_weak/gamma0_strong;  // if n=1 it's the same as S_isostrain/S_isostress;
+    *dam_Apwl = gamma0_strong/gamma0_i_adim; // will be used as multiplicative factor to decrease th viscosity
+    *Vdam = V_dam; //new damaged proportion}
+  }
+  else {V_dam_new = 0;
+    *delta = 1.0;
+    *dam_Apwl = 1.0;
+    *Vdam = 0;
+  }
+
+
 }
 
 
 //  Polynomial fit (with threshold) one the microscopic data for V_dam the relative damaged volume
 // TODO for n = 3 and Peierls
-double DamagedVolume(double x, int n, double Pi_dam){
+double DamagedVolume(double x, int n, double Pi_dam, double WR_th, double Eii_pwl, double ginit, double gdam){
 
-  double V_dam; 
+  double V_dam, sigma_th;
   double g_harm;
   double gm = 1.0;  // = gamma0_i_adim
-  double gp = gm*Pi_dam;  // = gamma0_dam_adim 
+  double gp = gm*(Pi_dam + 1);  // = gamma0_dam_adim
 
    ///n = 1 : Data = POST_test_PAPER_Mar2026_Exp1_Correction2, gamma0_dam = 0.002, gamma0_i = 1e-3
+  //if (n == 1) {
+  //  V_dam = 0.12160431 - 0.5668896 * (-1.10526316 + 1.05263158 * x)
+  //         + 0.84551521 * pow(-1.10526316 + 1.05263158 * x, 2)
+  //         - 0.56953618 * pow(-1.10526316 + 1.05263158 * x, 3)
+  //         - 0.17889524 * pow(-1.10526316 + 1.05263158 * x, 4)
+  //         + 0.89188993 * pow(-1.10526316 + 1.05263158 * x, 5)
+  //         - 0.30014165 * pow(-1.10526316 + 1.05263158 * x, 6)
+  //         - 0.24939932 * pow(-1.10526316 + 1.05263158 * x, 7);
+  ////fprintf(stderr, " \n Pi_WR=%f ",x);
+//
+  //  if (x < 0.4) {  // Do not cut only when Vdam > 1.0 or < 0 because of the oscillations of the polynomial
+  //      V_dam = 1.0;
+  //  } else if (x > 1.3) {
+  //      V_dam = 0.0;
+  //  }
+  ////fprintf(stderr, " then %f", V_dam);
+  //}
+
+
+
+
+
+   ///0D model (without Schmidt inclusions), constrained by Eii. 
+ // if (n == 1) {
+ //   sigma_th = sqrt(WR_th / (2.0 * ginit));
+ //   V_dam = (Eii_pwl / sigma_th - ginit) / (gdam - ginit);
+ //   fprintf(stderr, "\n Eii_pwl=%f, WR_th=%f, gdam=%f, ginit=%f, ", Eii_pwl, WR_th, gdam, ginit );
+ //   fprintf(stderr, " V_dam =%f", V_dam);
+//
+ //   if (V_dam < 0.0)      V_dam = 0.0;
+ //   else if (V_dam > 1.0) V_dam = 1.0;
+ // }
+
+   ///0D model with Schmidt inclusions strong and weak, constrained by Eii. sigma pinned by WR_th = 2 g+ g- sigma^2/(g+ + g-), A = 1
+   ///h from Eii_pwl = [(1-h) g- + h g+] * sigma_th   (local strain rate replaces Vimp/(H*A), H = A = 1)
   if (n == 1) {
-    V_dam = 0.12160431 - 0.5668896 * (-1.10526316 + 1.05263158 * x)
-           + 0.84551521 * pow(-1.10526316 + 1.05263158 * x, 2)
-           - 0.56953618 * pow(-1.10526316 + 1.05263158 * x, 3)
-           - 0.17889524 * pow(-1.10526316 + 1.05263158 * x, 4)
-           + 0.89188993 * pow(-1.10526316 + 1.05263158 * x, 5)
-           - 0.30014165 * pow(-1.10526316 + 1.05263158 * x, 6)
-           - 0.24939932 * pow(-1.10526316 + 1.05263158 * x, 7);
-  //fprintf(stderr, " \n Pi_WR=%f ",x);
+    sigma_th = sqrt(WR_th * (gdam + ginit) / (2.0 * 2.0 * gdam * ginit));
+    V_dam = (Eii_pwl / sigma_th - ginit) / (gdam - ginit);
+    fprintf(stderr, "\n Eii_pwl=%f, WR_th=%f, gdam=%f, ginit=%f, ", Eii_pwl, WR_th, gdam, ginit );
+    fprintf(stderr, " V_dam =%f", V_dam);
 
-    if (x < 0.4) {  // Do not cut only when Vdam > 1.0 or < 0 because of the oscillations of the polynomial
-        V_dam = 1.0; 
-    } else if (x > 1.3) {
-        V_dam = 0.0;
-    }
-  //fprintf(stderr, " then %f", V_dam);
+    if (V_dam < 0.0)      V_dam = 0.0;
+    else if (V_dam > 1.0) V_dam = 1.0;
   }
-
-
-//  if (n == 1) {
-//    // O0D model with Schmidt inclusions strong and weak (cf heatmap_schmidt.py)):
-//    // Wdiss = sigma^2 [(1-h) g- + h g+], sigma pinned by WR_th = 2 g+ g- sigma^2/(g+ + g-)
-//    // x = Pi_WR = WR_th/Wdiss  =>  Wdiss/WR_th = 1/x
-//
-//    g_harm = 2.0*gp*gm/(gp + gm);
-//    V_dam = (g_harm/x - gm)/(gp - gm);
-//    if (x <= 2.0*gm/(gp + gm))       V_dam = 1.0;  // fully damaged
-//    else if (x >= 2.0*gp/(gp + gm))  V_dam = 0.0;  // below damage threshold
-//  }
-//
-// 
+ 
 ////
    // n = 3 : Data = POST_test_PAPER_Mar2026_Exp3, gamma0_dam = 1.5e-16, gamma0_i = 3.0e-17
    if (n == 3){

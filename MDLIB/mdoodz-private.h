@@ -29,7 +29,7 @@ typedef struct {
 // markers is the particles structure
 typedef struct {
   int     Nx_part, Nz_part, Nb_part, Nb_part_max, min_part_cell, Nb_part_ini;
-  double *x, *z, *Vx, *Vz, *P, *sxxd, *szzd, *sxz, *progress, *T, *d, *phi, *X, *Wdiss, *Vdam;
+  double *x, *z, *Vx, *Vz, *P, *sxxd, *szzd, *sxz, *progress, *T, *d, *phi, *X, *Wdiss, *Eii_pwl, *Vdam;
   double *strain, *strain_el, *strain_pl, *strain_pl_vol, *strain_pwl, *strain_exp, *strain_lin,
           *strain_gbs;
   int    *phase, *generation, *dual;
@@ -140,7 +140,7 @@ typedef struct {
 
   double *cell_min_z, *cell_max_z, *vert_min_z, *vert_max_z;
   double *dil_n, *dil_s, *fric_n, *fric_s, *C_n, *C_s;
-  double *exz_n_el, *exz_n_diss, *exz_n_pl, *Wdiss_n, *Wdiss_s, *Wel, *Wtot, *Vdam_n, *Vdam_s;
+  double *exz_n_el, *exz_n_diss, *exz_n_pl, *Wdiss_n, *Wdiss_s, *Eii_pwl_n, *Eii_pwl_s, *Wel, *Wtot, *Vdam_n, *Vdam_s;
   double *kc_x, *kc_z;
   double *FreeSurfW_s, *FreeSurfW_n;
   double *noise_n, *noise_s;
@@ -444,8 +444,8 @@ void eigen_2x2(double a, double b, double c, double *lambda1, double *lambda2, d
 // in MDLIB/AnisotropyRoutines.c. Wired into mat_prop::aniso_delta_fn_inv by
 // ReadDataAnisotropy() in MDLIB/FlowLaws.c.
 double          aniso_delta_inv_hansen( double delta );
-void            AnisotropicDamage(double* delta, double* dam_Apwl, double* Vdam, double Wdiss, double n, double Pi_dam, double WR_th_physical, double scale_eta, double scale_L, double scale_V);
-double          DamagedVolume(double x, int n, double Pi_dam);
+void            AnisotropicDamage(double* delta, double* dam_Apwl, double* Vdam, double Wdiss, double Eii_pwl, double eta0, double A_pwl, double n, double Pi_dam, double WR_th_physical, double scale_eta, double scale_L, double scale_V);
+double          DamagedVolume(double x, int n, double Pi_da, double WR_th, double Eii_pwl, double ginit, double gdam);
 
 // Advection
 void            DefineInitialTimestep(params *, grid *, markers, mat_prop, scale);
@@ -469,6 +469,7 @@ void            DeformationGradient(grid, scale, params, mat_prop, markers *);
 // Energy
 void            UpdateParticleEnergy(grid *, scale, params, markers *, mat_prop *);
 void            UpdateParticleWdiss(grid *, scale, params, markers *, mat_prop *);
+void            UpdateParticleEiiPwl(grid *, scale, params, markers *, mat_prop *);
 void            UpdateParticleVdam(grid *, scale, params, markers *, mat_prop *);
 void            EnergyDirectSolve(grid *, params, double *, markers *, double, int, int, scale, int, DirectSolver *);
 cholmod_factor *FactorEnergyCHOLMOD(cholmod_common *, cs_di *, double *, int *, int *, int, int, int, int, cholmod_factor *);
@@ -638,7 +639,16 @@ void            DerivativesOnTheFly_s( double*, double*, double*, double*, doubl
 void            ViscosityDerivatives(grid *, mat_prop *, params *, scale *);
 void            EffectiveStrainRate( double*, double*, double*, double, double, double, double, double, double, double, double d2, double, double, int );
 double          ViscosityConcise(int, double, double, double, double, double, double, double, double, double, double, double, double, mat_prop *, params *, scale *, double *, double *, double *, double *, double *, double *, double *, double *, double *, double *, double *, double *, double *, double, double, double, double, double, double, double *, double *, double *, double *, double, double, double *, double *, double *, double *, double *, double *, int, int, int, int);
-double          ViscosityConciseAniso(int, double, double, double, double, double, double, double, double, double, double, double, double, double, double, double, double, double, mat_prop *, params *, scale *, double *, double *, double *, double *, double *, double *, double *, double *, double *, double *, double *, double *, double, double, double, double, double, double, double *, double *, double *, double *, double, double, double *, double *, double *, double *, double *, double *, int, int, int, int);
+double          ViscosityConciseAniso(
+                  int phase, double lxlz, double lx2, double angle, double ani_fac, double G, double T, double P,
+                  double d0, double phi, double X0, double Exx, double Ezz, double Exz, double Txx0, double Tzz0, double Txz0,
+                  double dam_Apwl, mat_prop *materials, params *model, scale *scaling,
+                  double *Txx, double *Tzz, double *Txz, double *eta_vep, double *Eii_el, double *Eii_pl,
+                  double *Eii_pwl, double *Eii_exp, double *Eii_lin, double *Eii_gbs, double *Eii_cst,
+                  double *d, double strain_acc, double dil, double fric, double Coh, double P0, double T0,
+                  double *X1, double *OverS, double *Pcorr, double *rho, double beta, double div,
+                  double *div_el, double *div_pl, double *div_r, double *Wtot, double *Wel, double *Wdiss,
+                  int post_process, int centroid, int final_update, int index);
 void            HuetAveragingModel( double *, double *, double *, int, double, double, int, double, double, mat_prop*);
 double          ItpRho1D( double, params*, int );
 double          Interpolate2Ddata( double, double, double, double, double, double, int, int, double* );
