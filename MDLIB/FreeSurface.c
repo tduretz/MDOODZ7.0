@@ -157,6 +157,7 @@ void AddPartSed( markers *particles, mat_prop materials, markers *topo_chain, su
                 particles->T[new_ind]             =  zeroC/scaling.T;
                 particles->P[new_ind]             =  0.0;
                 particles->Wdiss[new_ind]         =  0.0;
+                particles->Eii_pwl[new_ind]       =  0.0;
                 
                 particles->phi[new_ind]           =  0.0;
                 particles->X[new_ind]             =  0.0;

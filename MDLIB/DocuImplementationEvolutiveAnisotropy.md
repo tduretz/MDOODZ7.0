@@ -40,7 +40,9 @@ Computation of the anisotropy angle is done in `RheologyParticles.c:UpdatePartic
 
 The proportion of damaged material (Vdam) is advected and reused in next time step. The arrays for Vdam are only allocated if the anisotropy flag is true. 
 
-`Wdiss`, `Eii_pwl`, and `Vdam` are carried on both grid locations: `Wdiss_n` / `Eii_pwl_n` / `Vdam_n` at cell centers and `Wdiss_s` / `Eii_pwl_s` / `Vdam_s` at vertices. Their marker values are scattered to both grids before rheology, and the center fields are interpolated back to markers for advection. The phase inputs `eta0` and user-defined `Apwl` are passed to `AnisotropicDamage`.
+`Wdiss`, `Eii_pwl`, and `Vdam` are carried on both grid locations: `Wdiss_n` / `Eii_pwl_n` / `Vdam_n` at cell centers and `Wdiss_s` / `Eii_pwl_s` / `Vdam_s` at vertices. Their marker values are scattered to both grids before rheology, and the center fields are interpolated back to markers for advection. 
+
+The effective fluidify d computed as `gamma0_i_adim = 0.5*pow(A_pwl, 1.0/n)*exp(-(Q_pwl + P*V_pwl)/(R*n*T_eff))` in `AnisotropicDamage`.
 
 
 

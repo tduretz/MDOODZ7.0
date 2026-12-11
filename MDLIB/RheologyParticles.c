@@ -1569,6 +1569,13 @@ void UpdateParticleVdam (grid* mesh, scale scaling, params model, markers* parti
     // Interp increments to particles
     Interp_Grid2P_centroids2( *particles, particles->Vdam, mesh, mesh->Vdam_n, mesh->xvz_coord,  mesh->zvx_coord, Nx-1, Nz-1, mesh->BCt.type, &model  );
 
+    // Vdam belongs only to particles whose phase uses ani_fstrain=4.
+    for (int k = 0; k < particles->Nb_part; k++) {
+        const int phase = particles->phase[k];
+        if (phase < 0 || phase >= model.Nb_phases || materials->ani_fstrain[phase] != 4) {
+            particles->Vdam[k] = 0.0;
+        }
+    }
 
 }
 
